@@ -1171,3 +1171,112 @@ footer a {
     text-align: left;
   }
 }
+/* ---------- Sawal o Jawab ---------- */
+.qa {
+  max-width: 760px;
+  margin: 3.5rem auto 0;
+  padding: 0 1.25rem;
+  color: #e8dcc4;
+}
+
+.qa-head { text-align: center; margin-bottom: 2rem; }
+.qa-title {
+  font-size: 1.25em;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #c9a24a;
+  margin: 0 0 0.3rem;
+}
+.qa-sub { font-size: 0.9em; color: #b8a98a; margin: 0 0 1rem; }
+.qa-ask { font-size: 0.95em; }
+.qa-compose { max-width: 560px; margin: 0 auto 2.25rem; }
+.qa-center { text-align: center; }
+
+/* "3 QUESTIONS" with a thin rule under it */
+.qa-count {
+  font-size: 0.75em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9c8f75;
+  margin: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+}
+
+.qa-thread { padding: 1.3rem 0 0.6rem; }
+
+/* label on the left, text on the right */
+.qa-row {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+}
+.qa-label { font-size: 0.9em; white-space: nowrap; }
+.qa-no { color: #c9a24a; font-weight: 600; }
+.qa-dot { margin: 0 0.35rem; color: #6f6450; }
+.qa-name { color: #c9a24a; font-weight: 600; }
+.qa-admin {
+  font-size: 0.8em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c9a24a;
+  font-weight: 600;
+}
+.qa-replyto { margin-left: 0.4rem; color: #a8997c; font-style: italic; }
+.qa-date { color: #8f836b; font-size: 0.92em; }
+.qa-colon { margin-left: 0.3rem; color: #8f836b; }
+
+.qa-body { min-width: 0; }
+.qa-text { margin: 0; line-height: 1.65; overflow-wrap: anywhere; }
+.qa-q { font-size: 1.02em; }
+.qa-a-text { color: #d8c9a8; }
+
+/* answers sit further inside */
+.qa-answers { margin: 0.4rem 0 0 2.5rem; }
+
+.qa-actions { margin: 0.15rem 0 0; font-size: 0.8em; }
+.qa-sep { margin: 0 0.45rem; color: #6f6450; }
+.qa-note { font-size: 0.9em; color: #b8a98a; margin: 0.3rem 0; }
+
+.qa-link {
+  background: none; border: none; padding: 0;
+  font: inherit; font-style: italic;
+  color: #c9a24a; cursor: pointer; text-decoration: none;
+}
+.qa-link:hover { text-decoration: underline; }
+.qa-link:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
+.qa-link:focus { outline: none; }
+.qa-link:focus-visible { text-decoration: underline; }
+.qa-danger { color: #d08a6a; }
+
+/* form: no boxes, only a thin line under each field */
+.qa-form { display: grid; gap: 0.8rem; width: 100%; margin: 0.75rem 0 0.5rem; }
+.qa-input {
+  width: 100%;
+  background: transparent; color: #e8dcc4; font: inherit;
+  border: none; border-bottom: 1px solid rgba(201, 162, 74, 0.4);
+  padding: 0.45rem 0; resize: vertical;
+}
+.qa-input::placeholder { color: #8f836b; }
+.qa-input:focus { outline: none; border-bottom-color: #c9a24a; }
+
+/* phone: label on top, text below */
+@media (max-width: 600px) {
+  .qa-row { grid-template-columns: 1fr; }
+  .qa-label { white-space: normal; }
+  .qa-answers { margin-left: 1.25rem; }
+}
+
+/* Admin page is on parchment, so dark text there */
+.admin { max-width: 720px; margin: 3rem auto; padding: 0 1.25rem; }
+.admin .qa-q, .admin .qa-input { color: #2b2118; margin: 0; }
+.admin .qa-a-text { color: #4a3b2a; margin: 0; }
+.admin .qa-thread { border-top: 1px solid rgba(43, 33, 24, 0.15); }
+.admin .qa-answer { padding: 0.5rem 0 0.5rem 1.5rem; }
+.admin .qa-note, .admin .qa-date { color: #6b5a44; }
+.admin .qa-link, .admin .qa-name, .admin .qa-admin { color: #8a6a2a; }
+.admin .qa-danger { color: #a04a2a; }
+.admin .qa-input { border-bottom-color: rgba(43, 33, 24, 0.4); }

@@ -5,6 +5,7 @@ import iqbalPortrait from './assets/iqbal.jpg'
 import { shikwaBands } from './data/shikwa'
 import { jawabBands } from './data/jawab'
 import { connections } from './data/connections'
+import Questions from './Questions'
 
 const otherPoetry = [
   {
@@ -68,7 +69,7 @@ function formatStanzas(numbers) {
   return `Stanzas ${head} and ${numbers[numbers.length - 1]}`
 }
 
-/* ---------- stanza body: verse + optional translation line ---------- */
+/* ---------- stanza body: verse + translation + explanation ---------- */
 
 function StanzaBody({ band, mode, translationMode }) {
   const urduCouplets = getCouplets(band.urdu)
@@ -251,10 +252,7 @@ function App() {
           {mobileMenuOpen ? '✕' : '☰'}
         </button>
 
-        <nav
-          aria-label="Main navigation"
-          className={mobileMenuOpen ? 'open' : ''}
-        >
+        <nav aria-label="Main navigation" className={mobileMenuOpen ? 'open' : ''}>
           <a href="#home" onClick={closeMenu}>Home</a>
           <a href="#dialogue" onClick={closeMenu}>Shikwa-o-Jawab</a>
           <a href="#complete-shikwa" onClick={closeMenu}>Shikwa</a>
@@ -303,7 +301,6 @@ function App() {
               <a href="#dialogue" className="primary-btn">
                 Begin reading Shikwa-o-Jawab →
               </a>
-
               <a href="#complete-shikwa" className="secondary-btn">
                 All poems
               </a>
@@ -322,14 +319,11 @@ function App() {
 
             <div className="portrait-copy">
               <p className="kicker">The poet &amp; philosopher</p>
-
               <h2>Allama Muhammad Iqbal</h2>
-
               <p>
                 Explore the ideas, poetry and intellectual legacy of one of the
                 most influential voices in Urdu and Persian literature.
               </p>
-
               <a className="text-link" href="#about">
                 About this archive →
               </a>
@@ -341,15 +335,12 @@ function App() {
         <section className="reading" id="dialogue">
           <div className="reading-head">
             <p className="kicker">The complaint &amp; the answer</p>
-
             <h2>Shikwa-o-Jawab</h2>
-
             <div className="ornament" aria-hidden="true">
               <span />
               <i className="ornament-dot" />
               <span />
             </div>
-
             <p className="reading-intro">
               Read each complaint beside the answer given to it, stanza by
               stanza.
@@ -539,9 +530,13 @@ function App() {
                     </p>
                   )}
                 </div>
-
               </article>
             </div>
+
+            {/* ---------- ek hi Sawal o Jawab, Shikwa band se juda ---------- */}
+            {mode === 'all' && (
+              <Questions key={shikwaNumber} poem="shikwa" number={shikwaNumber} />
+            )}
           </div>
         </section>
 
@@ -586,14 +581,11 @@ function App() {
             {otherPoetry.map((poem, index) => (
               <li className="contents-row" key={poem.title}>
                 <span className="contents-no">{index + 1}.</span>
-
                 <span className="contents-title">
                   {poem.title}
                   <small>{poem.description}</small>
                 </span>
-
                 <span className="contents-leader" aria-hidden="true" />
-
                 <span className="contents-urdu">{poem.urdu}</span>
               </li>
             ))}

@@ -347,3 +347,112 @@ Aaqibat Soz Bawad Saaya-e-Andesha-e-Tu`,
     vocabulary: [],
   },
 )
+
+jawabBands.push(
+  {
+    id: 11,
+    number: 11,
+    urdu: `صفحۂ دہر سے باطل کو مٹایا کس نے؟
+نوعِ انساں کو غلامی سے چھڑایا کس نے؟
+
+میرے کعبے کو جبینوں سے بسایا کس نے؟
+میرے قرآن کو سینوں سے لگایا کس نے؟
+
+تھے تو آبا وہ تمھارے ہی، مگر تم کیا ہو؟
+ہاتھ پر ہاتھ دھرے منتظرِ فردا ہو!`,
+
+    romanUrdu: `Safah-e-Dehr Se Batil Ko Mitaya Kis Ne?
+Nau-e-Insan Ko Ghulami Se Chhuraya Kis Ne?
+
+Mere Kaabe Ko Jabeenon Se Basaya Kis Ne?
+Mere Quran Ko Seenon Se Lagaya Kis Ne?
+
+The To Aaba Woh Tumhare Hi, Magar Tum Kya Ho?
+Haath Par Haath Dhare Muntazir-e-Farda Ho!`,
+
+    translation: "",
+    explanation: { urdu: "", roman: "", english: "" },
+    vocabulary: [],
+  },
+)
+jawabBands.push(
+  {
+    id: 13,
+    number: 13,
+    urdu: `منفعت ایک ہے اس قوم کی، نقصان بھی ایک
+ایک ہی سب کا نبیؐ، دین بھی، ایمان بھی ایک
+
+حرمِ پاک بھی، اللہ بھی، قرآن بھی ایک
+کچھ بڑی بات تھی ہوتے جو مسلمان بھی ایک!
+
+فرقہ بندی ہے کہیں، اور کہیں ذاتیں ہیں
+کیا زمانے میں پنپنے کی یہی باتیں ہیں؟`,
+
+    romanUrdu: `Manfa'at Aik Hai Is Qaum Ki, Nuqsan Bhi Aik
+Ek Hi Sab Ka Nabi (S.A.W), Deen Bhi, Iman Bhi Aik
+
+Haram-e-Paak Bhi, Allah Bhi, Quran Bhi Aik
+Kuch Bari Baat Thi Hote Jo Musalman Bhi Aik!
+
+Firqa Bandi Hai Kahin, Aur Kahin Zaatein Hain
+Kya Zamane Mein Panapne Ki Yehi Baatein Hain?`,
+
+    translation: "",
+    explanation: { urdu: "", roman: "", english: "" },
+    vocabulary: [],
+  },
+)
+jawabBands.push(
+   {
+     id: 11,
+     number: 11,
+     urdu: `صفحۂ دہر سے باطل کو مٹایا کس نے؟
+ نوعِ انساں کو غلامی سے چھڑایا کس نے؟
+
+ میرے کعبے کو جبینوں سے بسایا کس نے؟
+ میرے قرآن کو سینوں سے لگایا کس نے؟
+
+ تھے تو آبا وہ تمھارے ہی، مگر تم کیا ہو؟
+ ہاتھ پر ہاتھ دھرے منتظرِ فردا ہو!`,
+
+     romanUrdu: `Safah-e-Dehr Se Batil Ko Mitaya Kis Ne?
+ Nau-e-Insan Ko Ghulami Se Chhuraya Kis Ne?
+
+ Mere Kaabe Ko Jabeenon Se Basaya Kis Ne?
+ Mere Quran Ko Seenon Se Lagaya Kis Ne?
+
+ The To Aaba Woh Tumhare Hi, Magar Tum Kya Ho?
+ Haath Par Haath Dhare Muntazir-e-Farda Ho!`,
+
+     translation: "",
+     explanation: { urdu: "", roman: "", english: "" },
+     vocabulary: [],
+   },
+ )
+ jawabBands.push(
+   {
+     id: 13,
+     number: 13,
+     urdu: `منفعت ایک ہے اس قوم کی، نقصان بھی ایک
+ ایک ہی سب کا نبیؐ، دین بھی، ایمان بھی ایک
+
+ حرمِ پاک بھی، اللہ بھی، قرآن بھی ایک
+ کچھ بڑی بات تھی ہوتے جو مسلمان بھی ایک!
+
+ فرقہ بندی ہے کہیں، اور کہیں ذاتیں ہیں
+ کیا زمانے میں پنپنے کی یہی باتیں ہیں؟`,
+
+     romanUrdu: `Manfa'at Aik Hai Is Qaum Ki, Nuqsan Bhi Aik
+ Ek Hi Sab Ka Nabi (S.A.W), Deen Bhi, Iman Bhi Aik
+
+ Haram-e-Paak Bhi, Allah Bhi, Quran Bhi Aik
+ Kuch Bari Baat Thi Hote Jo Musalman Bhi Aik!
+
+ Firqa Bandi Hai Kahin, Aur Kahin Zaatein Hain
+ Kya Zamane Mein Panapne Ki Yehi Baatein Hain?`,
+
+     translation: "",
+     explanation: { urdu: "", roman: "", english: "" },
+     vocabulary: [],
+   },
+ )
