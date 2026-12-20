@@ -293,11 +293,6 @@ function App() {
 
             <p className="hero-subtitle">When Shikwa spoke, Jawab answered.</p>
 
-            <p className="hero-description">
-              A literary conversation read through the original Urdu, Roman
-              Urdu, translation and explanation.
-            </p>
-
             <div className="hero-buttons">
               <a href="#dialogue" className="primary-btn">
                 Begin reading Shikwa-o-Jawab →
