@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 import {
-  getStanzaId, getQuestions, askQuestion, answerQuestion,
-  reportQuestion, reportAnswer, deleteQuestion, deleteAnswer,
-  getAdmin, clearAdminToken,
+  getStanzaId,
+  getQuestions,
+  askQuestion,
+  answerQuestion,
+  deleteQuestion,
+  deleteAnswer,
+  getAdmin,
+  clearAdminToken,
 } from './api'
 
 /* ---------- helpers ---------- */
@@ -21,13 +26,19 @@ const byTime = (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
 // Admin answers first, then oldest to newest
 const answerOrder = (a, b) => (a.admin === b.admin ? byTime(a, b) : a.admin ? -1 : 1)
 
-/* ---------- "Que 1 · Sameer · 14 Dec :" ---------- */
+/* ---------- "Q 1 · Sameer · 14 Dec" ---------- */
 function Label({ kind, n, name, admin, date, replyTo }) {
   return (
     <span className="qa-label">
       <span className="qa-no">{kind} {n}</span>
-      <span className="qa-dot">·</span>
-      {admin ? <span className="qa-admin">Admin</span> : <span className="qa-name">{name}</span>}
+      {admin ? (
+        <>
+          <span className="qa-admin">ADMIN</span>
+          {name && <span className="qa-name">{name}</span>}
+        </>
+      ) : (
+        <span className="qa-name">{name}</span>
+      )}
       {replyTo && <span className="qa-replyto">↩ {replyTo}</span>}
       {date && (
         <>
@@ -35,7 +46,6 @@ function Label({ kind, n, name, admin, date, replyTo }) {
           <span className="qa-date">{shortDate(date)}</span>
         </>
       )}
-      <span className="qa-colon">:</span>
     </span>
   )
 }
@@ -70,7 +80,7 @@ function PostForm({ admin, placeholder, submitLabel, onSubmit, onCancel }) {
     <form className="qa-form" onSubmit={submit}>
       {admin ? (
         <p className="qa-note">
-          Posting as <span className="qa-admin">Admin</span>
+          Posting as <span className="qa-admin">ADMIN</span>
         </p>
       ) : (
         <input
@@ -95,27 +105,31 @@ function PostForm({ admin, placeholder, submitLabel, onSubmit, onCancel }) {
           {sending ? 'Posting…' : submitLabel}
         </button>
         <span className="qa-sep">·</span>
-        <button className="qa-link" type="button" onClick={onCancel}>Cancel</button>
+        <button className="qa-link" type="button" onClick={onCancel}>
+          Cancel
+        </button>
       </p>
       {msg && <p className="qa-note">{msg}</p>}
     </form>
   )
 }
 
-/* ---------- Answer · Report · Delete ---------- */
-function Actions({ onAnswer, onReport, isReported, onDelete }) {
+/* ---------- Answer (Question only) & Admin Delete ---------- */
+function Actions({ onAnswer, onDelete }) {
+  if (!onAnswer && !onDelete) return null
+
   return (
     <p className="qa-actions">
-      <button type="button" className="qa-link" onClick={onAnswer}>Answer</button>
-      <span className="qa-sep">·</span>
-      <button type="button" className="qa-link" onClick={onReport} disabled={isReported}>
-        {isReported ? 'Reported' : 'Report'}
-      </button>
+      {onAnswer && (
+        <button type="button" className="qa-link" onClick={onAnswer}>
+          Answer
+        </button>
+      )}
+      {onAnswer && onDelete && <span className="qa-sep">·</span>}
       {onDelete && (
-        <>
-          <span className="qa-sep">·</span>
-          <button type="button" className="qa-link qa-danger" onClick={onDelete}>Delete</button>
-        </>
+        <button type="button" className="qa-link qa-danger" onClick={onDelete}>
+          Delete
+        </button>
       )}
     </p>
   )
@@ -129,7 +143,6 @@ export default function Questions({ poem, number }) {
   const [loadError, setLoadError] = useState('')
   const [askOpen, setAskOpen] = useState(false)
   const [replyTo, setReplyTo] = useState(null) // { questionId, parentAnswerId }
-  const [reported, setReported] = useState({})
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -147,7 +160,10 @@ export default function Questions({ poem, number }) {
         setStanzaId(id)
         return getQuestions(id).then((q) => alive && setQuestions(q))
       })
-      .catch(() => alive && setLoadError('Questions could not be loaded right now. Please try again in a moment.'))
+      .catch(() =>
+        alive &&
+        setLoadError('Questions could not be loaded right now. Please try again in a moment.')
+      )
     return () => {
       alive = false
     }
@@ -189,16 +205,6 @@ export default function Questions({ poem, number }) {
     }
   }
 
-  async function report(kind, id) {
-    try {
-      if (kind === 'q') await reportQuestion(id)
-      else await reportAnswer(id)
-      setReported((r) => ({ ...r, [kind + id]: true }))
-    } catch {
-      /* ignore */
-    }
-  }
-
   async function remove(kind, id) {
     const msg =
       kind === 'q'
@@ -215,11 +221,12 @@ export default function Questions({ poem, number }) {
     }
   }
 
-  const openAnswer = (questionId, parentAnswerId) => {
+  const openAnswer = (questionId, parentAnswerId = null) => {
     setAskOpen(false)
     setReplyTo({ questionId, parentAnswerId })
   }
-  const isOpen = (questionId, parentAnswerId) =>
+
+  const isOpen = (questionId, parentAnswerId = null) =>
     replyTo?.questionId === questionId && replyTo?.parentAnswerId === parentAnswerId
 
   const answerForm = (
@@ -238,8 +245,16 @@ export default function Questions({ poem, number }) {
   return (
     <section className="qa" aria-label="Sawal o Jawab">
       <header className="qa-head">
+        <p className="kicker">READERS’ DISCOURSE</p>
         <h4 className="qa-title">Sawal o Jawab</h4>
-        <p className="qa-sub">Questions about Shikwa {number} and its answer</p>
+        <div className="ornament" aria-hidden="true">
+          <span />
+          <i className="ornament-dot" />
+          <span />
+        </div>
+        <p className="qa-sub">
+          Questions, reflections, and notes on Shikwa {number} and its answer
+        </p>
         {stanzaId && !askOpen && (
           <button
             type="button"
@@ -249,7 +264,7 @@ export default function Questions({ poem, number }) {
               setAskOpen(true)
             }}
           >
-            Ask a question +
+            + Ask a question
           </button>
         )}
       </header>
@@ -269,13 +284,17 @@ export default function Questions({ poem, number }) {
       )}
 
       {loadError && <p className="qa-note qa-center">{loadError}</p>}
-      {!loadError && questions === null && <p className="qa-note qa-center">Loading questions…</p>}
+      {!loadError && questions === null && (
+        <p className="qa-note qa-center">Loading questions…</p>
+      )}
       {questions?.length === 0 && (
         <p className="qa-note qa-center">No questions yet. Be the first to ask.</p>
       )}
 
       {count > 0 && (
-        <p className="qa-count">{count} {count === 1 ? 'question' : 'questions'}</p>
+        <p className="qa-count">
+          {count} {count === 1 ? 'QUESTION' : 'QUESTIONS'}
+        </p>
       )}
 
       {ordered.map((q, qi) => {
@@ -284,22 +303,20 @@ export default function Questions({ poem, number }) {
 
         return (
           <article className="qa-thread" key={q.id}>
-            {/* ---- question ---- */}
+            {/* ---- question (Answer button only here) ---- */}
             <div className="qa-row">
-              <Label kind="Que" n={qi + 1} name={q.readerName} date={q.createdAt} />
+              <Label kind="Q" n={qi + 1} name={q.readerName} date={q.createdAt} />
+              <Actions
+                onAnswer={() => openAnswer(q.id, null)}
+                onDelete={admin ? () => remove('q', q.id) : null}
+              />
               <div className="qa-body">
                 <p className="qa-text qa-q">{q.text}</p>
-                <Actions
-                  onAnswer={() => openAnswer(q.id, null)}
-                  onReport={() => report('q', q.id)}
-                  isReported={reported['q' + q.id]}
-                  onDelete={admin ? () => remove('q', q.id) : null}
-                />
                 {isOpen(q.id, null) && answerForm}
               </div>
             </div>
 
-            {/* ---- answers ---- */}
+            {/* ---- answers (no Answer / Report clutter) ---- */}
             {answers.length > 0 && (
               <div className="qa-answers">
                 {answers.map((a, ai) => {
@@ -319,15 +336,11 @@ export default function Questions({ poem, number }) {
                         date={a.createdAt}
                         replyTo={replyLabel}
                       />
+                      <Actions
+                        onDelete={admin ? () => remove('a', a.id) : null}
+                      />
                       <div className="qa-body">
                         <p className="qa-text qa-a-text">{a.text}</p>
-                        <Actions
-                          onAnswer={() => openAnswer(q.id, a.id)}
-                          onReport={() => report('a', a.id)}
-                          isReported={reported['a' + a.id]}
-                          onDelete={admin ? () => remove('a', a.id) : null}
-                        />
-                        {isOpen(q.id, a.id) && answerForm}
                       </div>
                     </div>
                   )
