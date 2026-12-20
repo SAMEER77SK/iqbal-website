@@ -1,7 +1,7 @@
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
-async function request(path, { method = 'GET', body, token } = {}) {
-  const headers = {}
+async function request(path, { method = 'GET', body, token, headers: extraHeaders } = {}) {
+  const headers = { ...(extraHeaders || {}) }
   if (body) headers['Content-Type'] = 'application/json'
   if (token) headers['Authorization'] = `Bearer ${token}`
 
@@ -21,14 +21,13 @@ async function request(path, { method = 'GET', body, token } = {}) {
   return data
 }
 
-/* ---------- stanza id: poem + number se ---------- */
 const idCache = {}
 function stanzaIds(poem) {
   if (!idCache[poem]) {
     idCache[poem] = request(`/api/poems/${poem}/stanzas`)
       .then((list) => Object.fromEntries(list.map((s) => [s.number, s.id])))
       .catch((err) => {
-        delete idCache[poem] // backend so raha tha to agli baar dobara try
+        delete idCache[poem]
         throw err
       })
   }
@@ -40,7 +39,6 @@ export async function getStanzaId(poem, number) {
   return ids[number]
 }
 
-/* ---------- admin token ---------- */
 const TOKEN_KEY = 'adminToken'
 
 function readPayload(token) {
@@ -52,7 +50,6 @@ function readPayload(token) {
   }
 }
 
-// Login hai to { token, name }, warna null
 export function getAdmin() {
   const token = localStorage.getItem(TOKEN_KEY)
   if (!token) return null
@@ -67,11 +64,27 @@ export function getAdmin() {
 export const saveAdminToken = (token) => localStorage.setItem(TOKEN_KEY, token)
 export const clearAdminToken = () => localStorage.removeItem(TOKEN_KEY)
 
-/* ---------- readers ---------- */
 export const getQuestions = (stanzaId) => request(`/api/stanzas/${stanzaId}/questions`)
 
 export const askQuestion = (stanzaId, readerName, text, token) =>
-  request(`/api/stanzas/${stanzaId}/questions`, { method: 'POST', token, body: { readerName, text } })
+  request(`/api/stanzas/${stanzaId}/questions`, {
+    method: 'POST',
+    token,
+    body: { readerName, text },
+  })
+
+export const updateQuestion = (questionId, text, editToken) =>
+  request(`/api/questions/${questionId}`, {
+    method: 'PATCH',
+    headers: editToken ? { 'X-Edit-Token': editToken } : undefined,
+    body: { text, editToken },
+  })
+
+export const deleteOwnQuestion = (questionId, editToken) =>
+  request(`/api/questions/${questionId}?editToken=${encodeURIComponent(editToken || '')}`, {
+    method: 'DELETE',
+    headers: editToken ? { 'X-Edit-Token': editToken } : undefined,
+  })
 
 export const answerQuestion = (questionId, { readerName, text, parentAnswerId }, token) =>
   request(`/api/questions/${questionId}/answers`, {
@@ -83,7 +96,6 @@ export const answerQuestion = (questionId, { readerName, text, parentAnswerId },
 export const reportQuestion = (id) => request(`/api/questions/${id}/report`, { method: 'POST' })
 export const reportAnswer = (id) => request(`/api/answers/${id}/report`, { method: 'POST' })
 
-/* ---------- admin ---------- */
 export const adminLogin = (username, password) =>
   request('/api/admin/login', { method: 'POST', body: { username, password } })
 

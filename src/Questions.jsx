@@ -3,6 +3,8 @@ import {
   getStanzaId,
   getQuestions,
   askQuestion,
+  updateQuestion,
+  deleteOwnQuestion,
   answerQuestion,
   deleteQuestion,
   deleteAnswer,
@@ -12,9 +14,6 @@ import {
 
 const ADMIN_BADGE = 'SCHOLAR'
 const OWNER_KEYS_STORAGE = 'myQuestionKeys'
-const API_BASE = import.meta.env.VITE_API_URL || ''
-
-/* ---------- local ownership helpers ---------- */
 
 function getOwnerKeys() {
   try {
@@ -37,31 +36,6 @@ function removeOwnerKey(questionId) {
   localStorage.setItem(OWNER_KEYS_STORAGE, JSON.stringify(next))
 }
 
-async function updateOwnQuestion(questionId, text, editToken) {
-  const res = await fetch(`${API_BASE}/api/questions/${questionId}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, editToken }),
-  })
-  if (!res.ok) {
-    throw Object.assign(new Error('Edit failed'), { status: res.status })
-  }
-  return res.json()
-}
-
-async function deleteOwnQuestion(questionId, editToken) {
-  const res = await fetch(`${API_BASE}/api/questions/${questionId}`, {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ editToken }),
-  })
-  if (!res.ok) {
-    throw Object.assign(new Error('Delete failed'), { status: res.status })
-  }
-}
-
-/* ---------- helpers ---------- */
-
 function shortDate(value) {
   const d = new Date(value)
   if (isNaN(d)) return ''
@@ -73,7 +47,6 @@ function shortDate(value) {
 const byTime = (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
 const answerOrder = (a, b) => (a.admin === b.admin ? byTime(a, b) : a.admin ? -1 : 1)
 
-/* ---------- "Q 1 · Sameer · 14 Dec" / "Ans 1 · SCHOLAR · 14 Dec" ---------- */
 function Label({ kind, n, name, admin, date, replyTo }) {
   return (
     <span className="qa-label">
@@ -94,7 +67,6 @@ function Label({ kind, n, name, admin, date, replyTo }) {
   )
 }
 
-/* ---------- small form: name + text ---------- */
 function PostForm({
   admin,
   initialText = '',
@@ -112,11 +84,7 @@ function PostForm({
   async function submit(e) {
     e.preventDefault()
     if (!text.trim() || (!admin && !hideName && !name.trim())) {
-      setMsg(
-        admin || hideName
-          ? 'Please write something.'
-          : 'Please enter your name and your text.'
-      )
+      setMsg(admin || hideName ? 'Please write something.' : 'Please enter your name and your text.')
       return
     }
     setSending(true)
@@ -128,15 +96,10 @@ function PostForm({
         text: text.trim(),
       })
     } catch (err) {
-      if (err.status === 429) {
-        setMsg('You are posting too fast. Please try again in a minute.')
-      } else if (err.status === 401) {
-        setMsg('Your admin login has expired. Please log in again at /admin.')
-      } else if (err.status === 403 || err.status === 404) {
-        setMsg('Backend edit/delete route is not active yet.')
-      } else {
-        setMsg('Could not save. Please try again.')
-      }
+      if (err.status === 429) setMsg('You are posting too fast. Please try again in a minute.')
+      else if (err.status === 401) setMsg('Your admin login has expired. Please log in again at /admin.')
+      else if (err.status === 403) setMsg('You are not allowed to modify this question.')
+      else setMsg('Could not save. Please try again.')
       setSending(false)
     }
   }
@@ -160,7 +123,7 @@ function PostForm({
       <textarea
         className="qa-input"
         placeholder={placeholder}
-        maxLength={1000}
+        maxLength={500}
         rows={3}
         value={text}
         autoFocus
@@ -180,7 +143,6 @@ function PostForm({
   )
 }
 
-/* ---------- Answer, Edit (Owner) & Delete (Owner or Admin) ---------- */
 function Actions({ onAnswer, onEdit, onDelete }) {
   const buttons = [
     onAnswer && (
@@ -194,12 +156,7 @@ function Actions({ onAnswer, onEdit, onDelete }) {
       </button>
     ),
     onDelete && (
-      <button
-        key="delete"
-        type="button"
-        className="qa-link qa-danger"
-        onClick={onDelete}
-      >
+      <button key="delete" type="button" className="qa-link qa-danger" onClick={onDelete}>
         Delete
       </button>
     ),
@@ -219,7 +176,6 @@ function Actions({ onAnswer, onEdit, onDelete }) {
   )
 }
 
-/* ---------- whole section ---------- */
 export default function Questions({ poem, number }) {
   const [admin, setAdmin] = useState(() => getAdmin())
   const [ownerKeys, setOwnerKeys] = useState(() => getOwnerKeys())
@@ -274,10 +230,10 @@ export default function Questions({ poem, number }) {
   async function submitQuestion({ name, text }) {
     try {
       const created = await askQuestion(stanzaId, name, text, admin?.token)
-      const newId = created?.id || created?.question?.id
-      const editToken = created?.editToken || created?.token || 'local-owner'
-      if (newId) {
-        saveOwnerKey(newId, editToken)
+      const qId = created?.question?.id ?? created?.id
+      const editToken = created?.editToken
+      if (qId && editToken) {
+        saveOwnerKey(qId, editToken)
         setOwnerKeys(getOwnerKeys())
       }
       setAskOpen(false)
@@ -291,7 +247,7 @@ export default function Questions({ poem, number }) {
 
   async function submitEdit(questionId, { text }) {
     const editToken = ownerKeys[questionId]
-    await updateOwnQuestion(questionId, text, editToken)
+    await updateQuestion(questionId, text, editToken)
     setEditingId(null)
     await reload()
   }
@@ -333,9 +289,7 @@ export default function Questions({ poem, number }) {
       await reload()
     } catch (err) {
       checkAuth(err)
-      if (err.status !== 401) {
-        setNotice('Could not delete. Make sure backend allows owner delete.')
-      }
+      if (err.status !== 401) setNotice('Could not delete. Please try again.')
     }
   }
 
