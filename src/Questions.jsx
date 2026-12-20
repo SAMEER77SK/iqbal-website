@@ -12,7 +12,6 @@ import {
 
 /* ---------- helpers ---------- */
 
-// "14 Dec", or "14 Dec 2025" if it is from another year
 function shortDate(value) {
   const d = new Date(value)
   if (isNaN(d)) return ''
@@ -22,11 +21,8 @@ function shortDate(value) {
 }
 
 const byTime = (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
-
-// Admin answers first, then oldest to newest
 const answerOrder = (a, b) => (a.admin === b.admin ? byTime(a, b) : a.admin ? -1 : 1)
 
-/* ---------- "Q 1 · Sameer · 14 Dec" ---------- */
 function Label({ kind, n, name, admin, date, replyTo }) {
   return (
     <span className="qa-label">
@@ -50,7 +46,6 @@ function Label({ kind, n, name, admin, date, replyTo }) {
   )
 }
 
-/* ---------- small form: name + text ---------- */
 function PostForm({ admin, placeholder, submitLabel, onSubmit, onCancel }) {
   const [name, setName] = useState(localStorage.getItem('readerName') || '')
   const [text, setText] = useState('')
@@ -114,7 +109,6 @@ function PostForm({ admin, placeholder, submitLabel, onSubmit, onCancel }) {
   )
 }
 
-/* ---------- Answer (Question only) & Admin Delete ---------- */
 function Actions({ onAnswer, onDelete }) {
   if (!onAnswer && !onDelete) return null
 
@@ -135,15 +129,14 @@ function Actions({ onAnswer, onDelete }) {
   )
 }
 
-/* ---------- whole section ---------- */
 export default function Questions({ poem, number }) {
   const [admin, setAdmin] = useState(() => getAdmin())
   const [stanzaId, setStanzaId] = useState(null)
   const [questions, setQuestions] = useState(null)
   const [loadError, setLoadError] = useState('')
-  const [threadOpen, setThreadOpen] = useState(false) // default closed; opens on Sawal o Jawab click
+  const [threadOpen, setThreadOpen] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
-  const [replyTo, setReplyTo] = useState(null) // { questionId, parentAnswerId }
+  const [replyTo, setReplyTo] = useState(null)
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -252,50 +245,21 @@ export default function Questions({ poem, number }) {
   return (
     <section className="qa" aria-label="Sawal o Jawab">
       <header className="qa-head">
-              <button
-                type="button"
-                className="qa-title-btn"
-                aria-expanded={threadOpen}
-                onClick={() => setThreadOpen((v) => !v)}
-              >
-                <h4 className="qa-title">Sawal o Jawab</h4>
-              </button>
+        <button
+          type="button"
+          className="qa-title-btn"
+          aria-expanded={threadOpen}
+          onClick={() => setThreadOpen((v) => !v)}
+        >
+          <h4 className="qa-title">Sawal o Jawab</h4>
+        </button>
 
-              <div className="ornament" aria-hidden="true">
-                <span />
-                <i className="ornament-dot" />
-                <span />
-              </div>
+        <div className="ornament" aria-hidden="true">
+          <span />
+          <i className="ornament-dot" />
+          <span />
+        </div>
 
-              <div className="qa-head-actions">
-                {stanzaId && (
-                  <button
-                    type="button"
-                    className="qa-link qa-ask"
-                    onClick={() => {
-                      setThreadOpen(true)
-                      setReplyTo(null)
-                      setAskOpen((v) => !v)
-                    }}
-                  >
-                    + Ask a question
-                  </button>
-                )}
-
-                {count > 0 && (
-                  <button
-                    type="button"
-                    className="qa-link qa-toggle-threads"
-                    aria-expanded={threadOpen}
-                    onClick={() => setThreadOpen((v) => !v)}
-                  >
-                    {threadOpen
-                      ? 'Hide questions −'
-                      : `View ${count} ${count === 1 ? 'question' : 'questions'} +`}
-                  </button>
-                )}
-              </div>
-            </header>
         <div className="qa-head-actions">
           {stanzaId && (
             <button
@@ -311,18 +275,14 @@ export default function Questions({ poem, number }) {
             </button>
           )}
 
-          {count > 0 && (
-            <button
-              type="button"
-              className="qa-link qa-toggle-threads"
-              aria-expanded={threadOpen}
-              onClick={() => setThreadOpen((v) => !v)}
-            >
-              {threadOpen
-                ? 'Hide questions −'
-                : `View ${count} ${count === 1 ? 'question' : 'questions'} +`}
-            </button>
-          )}
+      <button
+                  type="button"
+                  className="qa-link qa-toggle-threads"
+                  aria-expanded={threadOpen}
+                  onClick={() => setThreadOpen((v) => !v)}
+                >
+                  {threadOpen ? 'Hide questions −' : 'View questions +'}
+                </button>
         </div>
       </header>
 
@@ -362,7 +322,6 @@ export default function Questions({ poem, number }) {
 
             return (
               <article className="qa-thread" key={q.id}>
-                {/* ---- question (Answer button only here) ---- */}
                 <div className="qa-row">
                   <Label kind="Q" n={qi + 1} name={q.readerName} date={q.createdAt} />
                   <Actions
@@ -375,7 +334,6 @@ export default function Questions({ poem, number }) {
                   </div>
                 </div>
 
-                {/* ---- answers (no Answer / Report clutter) ---- */}
                 {answers.length > 0 && (
                   <div className="qa-answers">
                     {answers.map((a, ai) => {
@@ -395,9 +353,7 @@ export default function Questions({ poem, number }) {
                             date={a.createdAt}
                             replyTo={replyLabel}
                           />
-                          <Actions
-                            onDelete={admin ? () => remove('a', a.id) : null}
-                          />
+                          <Actions onDelete={admin ? () => remove('a', a.id) : null} />
                           <div className="qa-body">
                             <p className="qa-text qa-a-text">{a.text}</p>
                           </div>
