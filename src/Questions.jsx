@@ -141,6 +141,7 @@ export default function Questions({ poem, number }) {
   const [stanzaId, setStanzaId] = useState(null)
   const [questions, setQuestions] = useState(null)
   const [loadError, setLoadError] = useState('')
+  const [threadOpen, setThreadOpen] = useState(false) // default closed; opens on Sawal o Jawab click
   const [askOpen, setAskOpen] = useState(false)
   const [replyTo, setReplyTo] = useState(null) // { questionId, parentAnswerId }
   const [notice, setNotice] = useState('')
@@ -150,6 +151,10 @@ export default function Questions({ poem, number }) {
     setQuestions(null)
     setLoadError('')
     setStanzaId(null)
+    setThreadOpen(false)
+    setAskOpen(false)
+    setReplyTo(null)
+
     getStanzaId(poem, number)
       .then((id) => {
         if (!alive) return
@@ -183,6 +188,7 @@ export default function Questions({ poem, number }) {
     try {
       await askQuestion(stanzaId, name, text, admin?.token)
       setAskOpen(false)
+      setThreadOpen(true)
       await reload()
     } catch (err) {
       checkAuth(err)
@@ -223,6 +229,7 @@ export default function Questions({ poem, number }) {
 
   const openAnswer = (questionId, parentAnswerId = null) => {
     setAskOpen(false)
+    setThreadOpen(true)
     setReplyTo({ questionId, parentAnswerId })
   }
 
@@ -246,7 +253,16 @@ export default function Questions({ poem, number }) {
     <section className="qa" aria-label="Sawal o Jawab">
       <header className="qa-head">
         <p className="kicker">READERS’ DISCOURSE</p>
-        <h4 className="qa-title">Sawal o Jawab</h4>
+
+        <button
+          type="button"
+          className="qa-title-btn"
+          aria-expanded={threadOpen}
+          onClick={() => setThreadOpen((v) => !v)}
+        >
+          <h4 className="qa-title">Sawal o Jawab</h4>
+        </button>
+
         <div className="ornament" aria-hidden="true">
           <span />
           <i className="ornament-dot" />
@@ -255,18 +271,35 @@ export default function Questions({ poem, number }) {
         <p className="qa-sub">
           Questions, reflections, and notes on Shikwa {number} and its answer
         </p>
-        {stanzaId && !askOpen && (
-          <button
-            type="button"
-            className="qa-link qa-ask"
-            onClick={() => {
-              setReplyTo(null)
-              setAskOpen(true)
-            }}
-          >
-            + Ask a question
-          </button>
-        )}
+
+        <div className="qa-head-actions">
+          {stanzaId && (
+            <button
+              type="button"
+              className="qa-link qa-ask"
+              onClick={() => {
+                setThreadOpen(true)
+                setReplyTo(null)
+                setAskOpen((v) => !v)
+              }}
+            >
+              + Ask a question
+            </button>
+          )}
+
+          {count > 0 && (
+            <button
+              type="button"
+              className="qa-link qa-toggle-threads"
+              aria-expanded={threadOpen}
+              onClick={() => setThreadOpen((v) => !v)}
+            >
+              {threadOpen
+                ? 'Hide questions −'
+                : `View ${count} ${count === 1 ? 'question' : 'questions'} +`}
+            </button>
+          )}
+        </div>
       </header>
 
       {notice && <p className="qa-note qa-center">{notice}</p>}
@@ -283,73 +316,77 @@ export default function Questions({ poem, number }) {
         </div>
       )}
 
-      {loadError && <p className="qa-note qa-center">{loadError}</p>}
-      {!loadError && questions === null && (
-        <p className="qa-note qa-center">Loading questions…</p>
+      {threadOpen && (
+        <>
+          {loadError && <p className="qa-note qa-center">{loadError}</p>}
+          {!loadError && questions === null && (
+            <p className="qa-note qa-center">Loading questions…</p>
+          )}
+          {questions?.length === 0 && (
+            <p className="qa-note qa-center">No questions yet. Be the first to ask.</p>
+          )}
+
+          {count > 0 && (
+            <p className="qa-count">
+              {count} {count === 1 ? 'QUESTION' : 'QUESTIONS'}
+            </p>
+          )}
+
+          {ordered.map((q, qi) => {
+            const answers = [...q.answers].sort(answerOrder)
+            const numById = Object.fromEntries(answers.map((a, i) => [a.id, i + 1]))
+
+            return (
+              <article className="qa-thread" key={q.id}>
+                {/* ---- question (Answer button only here) ---- */}
+                <div className="qa-row">
+                  <Label kind="Q" n={qi + 1} name={q.readerName} date={q.createdAt} />
+                  <Actions
+                    onAnswer={() => openAnswer(q.id, null)}
+                    onDelete={admin ? () => remove('q', q.id) : null}
+                  />
+                  <div className="qa-body">
+                    <p className="qa-text qa-q">{q.text}</p>
+                    {isOpen(q.id, null) && answerForm}
+                  </div>
+                </div>
+
+                {/* ---- answers (no Answer / Report clutter) ---- */}
+                {answers.length > 0 && (
+                  <div className="qa-answers">
+                    {answers.map((a, ai) => {
+                      const replyLabel = a.parentAnswerId
+                        ? numById[a.parentAnswerId]
+                          ? `Ans ${numById[a.parentAnswerId]}`
+                          : 'removed answer'
+                        : null
+
+                      return (
+                        <div className="qa-row" key={a.id}>
+                          <Label
+                            kind="Ans"
+                            n={ai + 1}
+                            name={a.readerName}
+                            admin={a.admin}
+                            date={a.createdAt}
+                            replyTo={replyLabel}
+                          />
+                          <Actions
+                            onDelete={admin ? () => remove('a', a.id) : null}
+                          />
+                          <div className="qa-body">
+                            <p className="qa-text qa-a-text">{a.text}</p>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </>
       )}
-      {questions?.length === 0 && (
-        <p className="qa-note qa-center">No questions yet. Be the first to ask.</p>
-      )}
-
-      {count > 0 && (
-        <p className="qa-count">
-          {count} {count === 1 ? 'QUESTION' : 'QUESTIONS'}
-        </p>
-      )}
-
-      {ordered.map((q, qi) => {
-        const answers = [...q.answers].sort(answerOrder)
-        const numById = Object.fromEntries(answers.map((a, i) => [a.id, i + 1]))
-
-        return (
-          <article className="qa-thread" key={q.id}>
-            {/* ---- question (Answer button only here) ---- */}
-            <div className="qa-row">
-              <Label kind="Q" n={qi + 1} name={q.readerName} date={q.createdAt} />
-              <Actions
-                onAnswer={() => openAnswer(q.id, null)}
-                onDelete={admin ? () => remove('q', q.id) : null}
-              />
-              <div className="qa-body">
-                <p className="qa-text qa-q">{q.text}</p>
-                {isOpen(q.id, null) && answerForm}
-              </div>
-            </div>
-
-            {/* ---- answers (no Answer / Report clutter) ---- */}
-            {answers.length > 0 && (
-              <div className="qa-answers">
-                {answers.map((a, ai) => {
-                  const replyLabel = a.parentAnswerId
-                    ? numById[a.parentAnswerId]
-                      ? `Ans ${numById[a.parentAnswerId]}`
-                      : 'removed answer'
-                    : null
-
-                  return (
-                    <div className="qa-row" key={a.id}>
-                      <Label
-                        kind="Ans"
-                        n={ai + 1}
-                        name={a.readerName}
-                        admin={a.admin}
-                        date={a.createdAt}
-                        replyTo={replyLabel}
-                      />
-                      <Actions
-                        onDelete={admin ? () => remove('a', a.id) : null}
-                      />
-                      <div className="qa-body">
-                        <p className="qa-text qa-a-text">{a.text}</p>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </article>
-        )
-      })}
     </section>
   )
 }

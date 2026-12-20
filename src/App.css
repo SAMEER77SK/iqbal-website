@@ -1663,3 +1663,22 @@ footer a {
     padding-left: 0.75rem;
   }
 }
+.qa-title-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.qa-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 18px;
+}
+
+.qa-toggle-threads {
+  font-size: 16px;
+}
