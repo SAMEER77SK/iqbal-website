@@ -1722,3 +1722,49 @@ footer a {
   margin: 0 auto;
   font-size: 16px;
 }
+
+.qa-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.qa-title-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.qa-head .ornament {
+  width: 100%;
+  margin: 0.75rem auto 1.15rem;
+}
+
+.qa-head-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.qa-ask {
+  margin: 0 auto;
+}
+
+.qa-toggle-threads {
+  margin: 0 auto;
+  font-size: 16px;
+}
+
+.qa-compose {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto 1.75rem;
+}
