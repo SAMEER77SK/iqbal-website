@@ -1,4 +1,4 @@
-// 1. Imports mein sirf ye rakhein:
+import { useEffect, useState } from 'react'
 import {
   getStanzaId,
   getQuestions,
@@ -10,26 +10,6 @@ import {
   clearAdminToken,
 } from './api'
 
-// 2. Actions mein sirf Answer + Admin Delete rakhein:
-function Actions({ onAnswer, onDelete }) {
-  if (!onAnswer && !onDelete) return null
-
-  return (
-    <p className="qa-actions">
-      {onAnswer && (
-        <button type="button" className="qa-link" onClick={onAnswer}>
-          Answer
-        </button>
-      )}
-      {onAnswer && onDelete && <span className="qa-sep">·</span>}
-      {onDelete && (
-        <button type="button" className="qa-link qa-danger" onClick={onDelete}>
-          Delete
-        </button>
-      )}
-    </p>
-  )
-}
 /* ---------- helpers ---------- */
 
 // "14 Dec", or "14 Dec 2025" if it is from another year
