@@ -252,26 +252,50 @@ export default function Questions({ poem, number }) {
   return (
     <section className="qa" aria-label="Sawal o Jawab">
       <header className="qa-head">
-        <p className="kicker">READERS’ DISCOURSE</p>
+              <button
+                type="button"
+                className="qa-title-btn"
+                aria-expanded={threadOpen}
+                onClick={() => setThreadOpen((v) => !v)}
+              >
+                <h4 className="qa-title">Sawal o Jawab</h4>
+              </button>
 
-        <button
-          type="button"
-          className="qa-title-btn"
-          aria-expanded={threadOpen}
-          onClick={() => setThreadOpen((v) => !v)}
-        >
-          <h4 className="qa-title">Sawal o Jawab</h4>
-        </button>
+              <div className="ornament" aria-hidden="true">
+                <span />
+                <i className="ornament-dot" />
+                <span />
+              </div>
 
-        <div className="ornament" aria-hidden="true">
-          <span />
-          <i className="ornament-dot" />
-          <span />
-        </div>
-        <p className="qa-sub">
-          Questions, reflections, and notes on Shikwa {number} and its answer
-        </p>
+              <div className="qa-head-actions">
+                {stanzaId && (
+                  <button
+                    type="button"
+                    className="qa-link qa-ask"
+                    onClick={() => {
+                      setThreadOpen(true)
+                      setReplyTo(null)
+                      setAskOpen((v) => !v)
+                    }}
+                  >
+                    + Ask a question
+                  </button>
+                )}
 
+                {count > 0 && (
+                  <button
+                    type="button"
+                    className="qa-link qa-toggle-threads"
+                    aria-expanded={threadOpen}
+                    onClick={() => setThreadOpen((v) => !v)}
+                  >
+                    {threadOpen
+                      ? 'Hide questions −'
+                      : `View ${count} ${count === 1 ? 'question' : 'questions'} +`}
+                  </button>
+                )}
+              </div>
+            </header>
         <div className="qa-head-actions">
           {stanzaId && (
             <button
