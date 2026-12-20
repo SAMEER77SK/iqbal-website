@@ -1280,3 +1280,35 @@ footer a {
 .admin .qa-link, .admin .qa-name, .admin .qa-admin { color: #8a6a2a; }
 .admin .qa-danger { color: #a04a2a; }
 .admin .qa-input { border-bottom-color: rgba(43, 33, 24, 0.4); }
+
+.sawal-section {
+  margin-top: 56px;
+  padding-top: 36px;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.sawal-container {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.sawal-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.sawal-header h2 {
+  margin: 8px 0 10px;
+  color: #fff6e5;
+  font-style: italic;
+}
+
+.sawal-subtitle {
+  margin: 0 auto;
+  color: #d6c6ac;
+  max-width: 580px;
+}
+
+.sawal-section button {
+  font-family: inherit;
+}

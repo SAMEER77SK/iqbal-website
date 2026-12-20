@@ -238,7 +238,7 @@ function App() {
       <header className="header">
         <a className="logo" href="#home" aria-label="Iqbal — Word & Wisdom home">
           <span className="logo-copy">
-            <strong>Iqbal — Word &amp; Wisdom</strong>
+            <strong>Iqbal — Word & Wisdom</strong>
             <small>THE POETRY OF ALLAMA IQBAL</small>
           </span>
         </a>
@@ -255,6 +255,7 @@ function App() {
         <nav aria-label="Main navigation" className={mobileMenuOpen ? 'open' : ''}>
           <a href="#home" onClick={closeMenu}>Home</a>
           <a href="#dialogue" onClick={closeMenu}>Shikwa-o-Jawab</a>
+          <a href="#sawal-o-jawab" onClick={closeMenu}>Sawal o Jawab</a>
           <a href="#complete-shikwa" onClick={closeMenu}>Shikwa</a>
           <a href="#complete-jawab" onClick={closeMenu}>Jawab-e-Shikwa</a>
           <a href="#other-poetry" onClick={closeMenu}>Other Poetry</a>
@@ -282,7 +283,7 @@ function App() {
           <div className="hero-archive-content">
             <p className="kicker">The poetry and thought of Allama Iqbal</p>
 
-            <h1>Allama Iqbal — Word &amp; Wisdom</h1>
+            <h1>Allama Iqbal — Word & Wisdom</h1>
 
             <div className="ornament" aria-hidden="true">
               <span />
@@ -318,7 +319,7 @@ function App() {
             </figure>
 
             <div className="portrait-copy">
-              <p className="kicker">The poet &amp; philosopher</p>
+              <p className="kicker">The poet & philosopher</p>
               <h2>Allama Muhammad Iqbal</h2>
               <p>
                 Explore the ideas, poetry and intellectual legacy of one of the
@@ -334,7 +335,7 @@ function App() {
         {/* ============ SHIKWA-O-JAWAB ============ */}
         <section className="reading" id="dialogue">
           <div className="reading-head">
-            <p className="kicker">The complaint &amp; the answer</p>
+            <p className="kicker">The complaint & the answer</p>
             <h2>Shikwa-o-Jawab</h2>
             <div className="ornament" aria-hidden="true">
               <span />
@@ -534,9 +535,14 @@ function App() {
             </div>
 
             {/* ---------- ek hi Sawal o Jawab, Shikwa band se juda ---------- */}
-            {mode === 'all' && (
-              <Questions key={shikwaNumber} poem="shikwa" number={shikwaNumber} />
-            )}
+      {/* ---------- ek hi Sawal o Jawab, Shikwa band se juda ---------- */}
+                  {mode === 'all' && (
+                    <section className="sawal-section" id="sawal-o-jawab">
+                      <div className="sawal-container">
+                        <Questions key={shikwaNumber} poem="shikwa" number={shikwaNumber} />
+                      </div>
+                    </section>
+                  )}
           </div>
         </section>
 
@@ -622,7 +628,7 @@ function App() {
           <i className="ornament-dot" />
           <span />
         </div>
-        <h3>Iqbal — Word &amp; Wisdom</h3>
+        <h3>Iqbal — Word & Wisdom</h3>
         <p>An independent educational reading project.</p>
         <a href="#home">BACK TO TOP ↑</a>
       </footer>
