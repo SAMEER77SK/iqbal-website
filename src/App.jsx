@@ -530,14 +530,13 @@ function App() {
             </div>
 
             {/* ---------- ek hi Sawal o Jawab, Shikwa band se juda ---------- */}
-      {/* ---------- ek hi Sawal o Jawab, Shikwa band se juda ---------- */}
-                  {mode === 'all' && (
-                    <section className="sawal-section" id="sawal-o-jawab">
-                      <div className="sawal-container">
-                        <Questions key={shikwaNumber} poem="shikwa" number={shikwaNumber} />
-                      </div>
-                    </section>
-                  )}
+            {mode === 'all' && (
+              <section className="sawal-section" id="sawal-o-jawab">
+                <div className="sawal-container">
+                  <Questions key={shikwaNumber} poem="shikwa" number={shikwaNumber} />
+                </div>
+              </section>
+            )}
           </div>
         </section>
 
